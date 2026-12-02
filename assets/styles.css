@@ -659,3 +659,12 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .mnav.open>a{opacity:1;translate:0 0;transition:opacity .45s ease calc(.12s + var(--i) * .06s),translate .5s cubic-bezier(.22,1,.36,1) calc(.12s + var(--i) * .06s)}
 }
 @media (prefers-reduced-motion: reduce){.mnav,.mnav.open,.mnav>a,.mnav.open>a,.bg-lines i{transition:none}}
+
+/* Free to start: sits on the page background, nothing behind it */
+.fz{background:none;color:var(--txt);padding:0;overflow:visible}
+.fz-h{color:var(--txt)}
+.fz-h .hl{font-style:italic}
+.fz-sub{color:var(--muted)}
+.fz-ctas{display:flex;flex-wrap:wrap;gap:14px 16px}
+.jb{box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 40px 80px -36px rgba(16,17,19,.55),0 18px 36px -24px rgba(116,56,184,.45)}
+@media (max-width:640px){.fz{padding:0}.fz-ctas .btn{flex:1 1 auto}}
