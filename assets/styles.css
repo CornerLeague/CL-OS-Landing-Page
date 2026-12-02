@@ -539,6 +539,18 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .pb-panel{color:#FFFFFF}
 /* features */
 #platform .ft-idx,#platform .ft-tags{color:#c7a9ec}
+/* features: one box per row, video beside the copy, alternating sides */
+#platform .fx-grid{grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.6vw,40px)}
+@media (min-width:992px){
+#platform .fx{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:0;padding:14px}
+#platform .fx:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+#platform .fx:nth-child(even) .fx-screen{order:2}
+#platform .fx-text{display:flex;flex-direction:column;gap:18px;padding:clamp(24px,3vw,56px)}
+#platform .ft-idx{font-size:clamp(44px,4.2vw,72px);line-height:.9}
+#platform .ft-title{font-size:clamp(26px,2.3vw,38px);line-height:1.08;letter-spacing:-.03em}
+#platform .ft-tags{margin-top:12px;font-size:clamp(14px,1.05vw,17px)}
+#platform .ft-desc{padding-top:18px;font-size:clamp(16px,1.2vw,19px);line-height:1.55;max-width:30em}
+}
 .fx::after{background:#7438b8}
 .ft-glow,.md-glow{display:none}
 /* sports */
