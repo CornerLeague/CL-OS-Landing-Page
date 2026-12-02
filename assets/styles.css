@@ -537,6 +537,37 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .step.sp:hover .sp-row{opacity:.26}.step.sp:hover .sp-row.alt{opacity:.38}
 /* six places */
 .pb-panel{color:#FFFFFF}
+/* six-places board: glass-on-gradient, matching the scoreboard */
+.pb-stage{isolation:isolate}
+.pb-stage::before{content:"";position:absolute;left:calc(var(--px) - 6%);top:calc(var(--pt) - 40px);width:calc(var(--pw) + 12%);height:480px;z-index:-1;pointer-events:none;background:radial-gradient(40% 40% at 25% 25%,rgba(116,56,184,.42),transparent 70%),radial-gradient(38% 40% at 80% 78%,rgba(242,155,88,.36),transparent 70%),radial-gradient(34% 36% at 78% 18%,rgba(58,43,237,.32),transparent 70%);filter:blur(30px)}
+.pb-panel{clip-path:none;overflow:hidden;border:1px solid transparent;border-radius:28px;background:linear-gradient(150deg,rgba(32,20,58,.84) 0%,rgba(12,12,20,.9) 50%,rgba(24,18,52,.86) 100%) padding-box,linear-gradient(140deg,#c7a9ec 0%,#7438b8 30%,#3A2BED 62%,#f29b58 100%) border-box;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 40px 90px -40px rgba(58,43,237,.55),0 24px 50px -30px rgba(16,17,19,.55)}
+.pb-panel::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 30%),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px)}
+.pb-panel .logo-word{text-shadow:0 0 22px rgba(199,169,236,.45)}
+.pb-panel .logo-os{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:#FFFFFF;border-radius:6px}
+.pb-panel .mark-sub{color:rgba(232,226,255,.75)}
+.pb-slot{border:1.5px dashed rgba(199,169,236,.38);border-radius:12px;background:rgba(255,255,255,.025)}
+.pb-trophy{color:#c7a9ec;opacity:.35}
+.pb-stage.all .pb-trophy{color:#f7b47e;filter:drop-shadow(0 0 14px rgba(242,155,88,.6))}
+.pb-spark{background:#f7b47e}
+.pc{border:1px solid transparent;border-radius:18px;color:#FFFFFF;background:linear-gradient(150deg,rgba(36,22,64,.82) 0%,rgba(14,14,22,.88) 55%,rgba(28,20,58,.84) 100%) padding-box,linear-gradient(140deg,var(--e1),var(--e2) 50%,var(--e3)) border-box;-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 24px 44px -26px rgba(58,43,237,.55),0 14px 28px -20px rgba(16,17,19,.5)}
+.pc .pc-job{color:var(--acc);text-shadow:0 0 14px rgba(199,169,236,.35)}
+.pc .pc-tool{color:#FFFFFF}
+.pc.in{border-radius:12px;color:#FFFFFF;background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.03)) padding-box,linear-gradient(rgba(18,15,32,.94),rgba(18,15,32,.94)) padding-box,linear-gradient(90deg,var(--e1),var(--e2) 60%,var(--e3)) border-box}
+.pc.in .pc-job{color:#FFFFFF}
+.pc.in .pc-tool{color:rgba(232,226,255,.55)}
+.pc-check{color:#f7b47e;filter:drop-shadow(0 0 6px rgba(242,155,88,.6))}
+.pc.c1{--e1:#c7a9ec;--e2:#7438b8;--e3:#3A2BED;--acc:#c7a9ec}
+.pc.c2{--e1:#ffd2ad;--e2:#f29b58;--e3:#7438b8;--acc:#f7b47e}
+.pc.c3{--e1:#9a6be0;--e2:#3A2BED;--e3:#c7a9ec;--acc:#b9a4ff}
+.pc.c4{--e1:#eadcff;--e2:#9a6be0;--e3:#f29b58;--acc:#eadcff}
+.pc.c5{--e1:#f29b58;--e2:#9a6be0;--e3:#3A2BED;--acc:#f7b47e}
+.pc.c6{--e1:#b9a4ff;--e2:#3A2BED;--e3:#f29b58;--acc:#c7a9ec}
+.pb-deco{color:#9a6be0;opacity:.55;filter:drop-shadow(0 0 10px rgba(154,107,224,.5))}
+.pb-stage.all .pb-ghost{background:linear-gradient(135deg,#c7a9ec 0%,#7438b8 45%,#f29b58 100%);-webkit-background-clip:text;background-clip:text}
+.pb-toggle{transform:none;border-radius:9999px;padding:4px;background:rgba(255,255,255,.55);border:1px solid var(--bg-el2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 24px -16px rgba(58,43,237,.45)}
+.pb-seg{border-radius:9999px}
+.pb-seg>span{transform:none}
+.pb-seg.on{color:#FFFFFF;background:linear-gradient(150deg,#2a1a4a,#101113);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(154,107,224,.6),0 8px 20px -10px rgba(116,56,184,.8)}
 /* features */
 #platform .ft-idx,#platform .ft-tags{color:#c7a9ec}
 /* features: one box per row, video beside the copy, alternating sides */
