@@ -622,3 +622,7 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .steps .step.sp:nth-child(2) .sp-k{color:#21160f}
 .steps .step.sp:nth-child(3){--acc:#f2d8ff}
 @media (max-width:640px){.step.sp .sp-txt{font-size:19px;max-width:none}.sp-k{font-size:26px}}
+
+/* sports band sits directly under the features band */
+#platform + .sports-showcase{margin-top:0;padding-top:clamp(8px,1.5vw,24px);position:relative}
+#platform .ft{padding-bottom:clamp(72px,8vw,128px)}
