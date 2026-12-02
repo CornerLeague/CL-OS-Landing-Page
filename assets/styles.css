@@ -639,6 +639,22 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .steps .step.sp:nth-child(2) .sp-k{color:#21160f}
 .steps .step.sp:nth-child(3){--acc:#f2d8ff}
 @media (max-width:640px){.step.sp .sp-txt{font-size:19px;max-width:none}.sp-k{font-size:26px}}
+/* step cards: same glass-on-gradient look as the scoreboard */
+ol.steps{position:relative;isolation:isolate;gap:clamp(14px,1.4vw,22px)}
+ol.steps::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;pointer-events:none;background:radial-gradient(30% 45% at 18% 30%,rgba(116,56,184,.4),transparent 70%),radial-gradient(30% 45% at 82% 25%,rgba(242,155,88,.38),transparent 70%),radial-gradient(32% 45% at 28% 80%,rgba(58,43,237,.32),transparent 70%),radial-gradient(30% 45% at 80% 82%,rgba(199,169,236,.4),transparent 70%);filter:blur(30px)}
+.steps .step.sp,.steps .step.sp:nth-child(1),.steps .step.sp:nth-child(2),.steps .step.sp:nth-child(3),.steps .step.sp:nth-child(4){transform:none;clip-path:none;border:1px solid transparent;border-radius:26px;color:#FFFFFF;--gc:#FFFFFF;--la:rgba(255,255,255,.75);overflow:hidden;background:linear-gradient(150deg,rgba(32,20,58,.84) 0%,rgba(12,12,20,.9) 50%,rgba(24,18,52,.86) 100%) padding-box,linear-gradient(140deg,var(--e1),var(--e2) 45%,var(--e3)) border-box;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 34px 70px -40px rgba(58,43,237,.55),0 20px 40px -30px rgba(16,17,19,.55)}
+.steps .step.sp:nth-child(1){--e1:#c7a9ec;--e2:#7438b8;--e3:#3A2BED;--acc:#c7a9ec}
+.steps .step.sp:nth-child(2){--e1:#ffd2ad;--e2:#f29b58;--e3:#7438b8;--acc:#f7b47e}
+.steps .step.sp:nth-child(3){--e1:#9a6be0;--e2:#3A2BED;--e3:#c7a9ec;--acc:#b9a4ff}
+.steps .step.sp:nth-child(4){--e1:#eadcff;--e2:#9a6be0;--e3:#f29b58;--acc:#eadcff}
+.steps .step.sp::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 30%),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px)}
+.steps .step.sp::after{content:"";position:absolute;right:-20%;top:-45%;width:75%;height:90%;z-index:0;pointer-events:none;background:radial-gradient(closest-side,var(--acc),transparent);opacity:.22;filter:blur(10px)}
+.steps .step.sp .sp-ht{display:none}
+.steps .step.sp .sp-k,.steps .step.sp .sp-txt{position:relative;z-index:1;transform:none}
+.steps .step.sp .sp-art{z-index:1;transform:none;filter:drop-shadow(0 0 10px rgba(199,169,236,.35))}
+.steps .step.sp .sp-k,.steps .step.sp:nth-child(n) .sp-k{color:var(--acc);text-shadow:0 0 18px rgba(199,169,236,.35)}
+.steps .step.sp .sp-n{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#FFFFFF}
+.steps .step.sp .sp-txt{color:#FFFFFF}
 
 /* sports band sits directly under the features band */
 #platform + .sports-showcase{margin-top:0;padding-top:clamp(8px,1.5vw,24px);position:relative}
