@@ -552,6 +552,7 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 #platform .ft-desc{padding-top:18px;font-size:clamp(16px,1.2vw,19px);line-height:1.55;max-width:30em}
 }
 .fx::after{background:#7438b8}
+#platform .fx-text{grid-template-columns:minmax(0,1fr)}
 .ft-glow,.md-glow{display:none}
 /* sports */
 .sports-showcase{background:#101113;color:#FFFFFF;margin-top:var(--sec);padding-block:clamp(56px,7vw,112px)}
