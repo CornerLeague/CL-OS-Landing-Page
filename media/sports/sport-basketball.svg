@@ -1,19 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
 <defs>
-<radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#211b33"/><stop offset="1" stop-color="#0c0b12"/></radialGradient>
-<filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="46"/><feGaussianBlur stdDeviation="2.4"/></filter>
-<filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="14"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>
-<filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="20"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
-<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11"/><feColorMatrix type="saturate" values="0"/></filter>
-<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="9" stroke="#f4efe6" stroke-width="1.3" stroke-opacity=".45"/></pattern>
-
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#211f2b"/><stop offset=".62" stop-color="#15141b"/><stop offset="1" stop-color="#0d0c11"/></linearGradient>
+<radialGradient id="spot" cx="50%" cy="38%" r="55%"><stop offset="0" stop-color="#ffffff" stop-opacity=".13"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<radialGradient id="tint" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#f29b58" stop-opacity=".28"/><stop offset="1" stop-color="#f29b58" stop-opacity="0"/></radialGradient>
+<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".45"/></filter>
+<radialGradient id="bb" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#e8752a"/><stop offset="1" stop-color="#9c420f"/></radialGradient><radialGradient id="edge200188" cx="50%" cy="50%" r="50%"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></radialGradient><pattern id="pebble" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.1" fill="#5a2a0c"/></pattern>
 </defs>
 <rect width="400" height="400" fill="url(#bg)"/>
-<g filter="url(#wash)"><circle cx="205" cy="215" r="128" fill="#f29b58" fill-opacity=".5"/><circle cx="272" cy="140" r="76" fill="#7438b8" fill-opacity=".42"/><circle cx="118" cy="292" r="54" fill="#7438b8" fill-opacity=".25"/></g>
-<g filter="url(#rough)"><circle cx="200" cy="205" r="104" fill="#e8823e"/><path d="M96 205 A104 104 0 0 0 304 205 Z" fill="url(#hatch)"/></g>
-<g filter="url(#rough)" fill="none" stroke="#f4efe6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="200" cy="205" r="104"/><path d="M200 101 V309"/><path d="M96 205 H304"/><path d="M132 127 C178 162 178 248 132 283"/><path d="M268 127 C222 162 222 248 268 283"/></g>
-<g filter="url(#rough2)" fill="none" stroke="#f4efe6" stroke-width="1.3" stroke-opacity=".5" stroke-linecap="round" stroke-linejoin="round" transform="translate(3.5 2.5)"><circle cx="200" cy="205" r="104"/><path d="M200 101 V309"/><path d="M96 205 H304"/><path d="M132 127 C178 162 178 248 132 283"/><path d="M268 127 C222 162 222 248 268 283"/></g>
-
-<rect width="400" height="400" filter="url(#grain)" opacity=".09"/>
-<rect x="14" y="14" width="372" height="372" rx="6" fill="none" stroke="#f4efe6" stroke-opacity=".12" stroke-width="1.5"/>
+<rect width="400" height="400" fill="url(#spot)"/>
+<ellipse cx="200" cy="220" rx="190" ry="150" fill="url(#tint)"/>
+<path d="M0 300 H400 V400 H0 Z" fill="#000" fill-opacity=".18"/>
+<ellipse cx="200" cy="322" rx="105" ry="15" fill="url(#shadow)"/>
+<g filter="url(#drop)"><circle cx="200" cy="188" r="112" fill="url(#bb)"/><circle cx="200" cy="188" r="112" fill="url(#pebble)" opacity=".35"/><g fill="none" stroke="#2b160b" stroke-width="5.5" stroke-linecap="round"><path d="M200 76 V300"/><path d="M88 188 H312"/><path d="M124 108 C170 146 170 230 124 268"/><path d="M276 108 C230 146 230 230 276 268"/></g><circle cx="200" cy="188" r="112" fill="url(#edge200188)"/><ellipse cx="158" cy="132" rx="42" ry="22" fill="#fff" fill-opacity="0.45" filter="url(#soft)" transform="rotate(-25 158 132)"/></g>
 </svg>

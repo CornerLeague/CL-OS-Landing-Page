@@ -198,7 +198,7 @@ class Component extends DCLogic {
     const self = this;
     const items = this.sgData();
     const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const C = { arcAmount: 0.6, arcMax: 28, edgeFade: 0.25, pa: 0.08, paEase: 0.12, friction: 0.92, minSpeed: 80, maxSpeed: 2500, zoom: 0.72, dragTh: 4, pressDelay: 140, drift: 16 };
+    const C = { arcAmount: 0.45, arcMax: 24, edgeFade: 0.12, pa: 0.08, paEase: 0.12, friction: 0.92, minSpeed: 80, maxSpeed: 2500, zoom: 0.72, dragTh: 4, pressDelay: 140, drift: 16 };
     const mk = (tag, cls, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (parent) parent.appendChild(n); return n; };
     stage.textContent = '';
     const grid = mk('div', 'sg-grid', stage);
@@ -217,10 +217,14 @@ class Component extends DCLogic {
     const fDesc = mk('span', '', capDesc);
     const caret = mk('span', 'sg-caret', capDesc); caret.hidden = true;
 
-    const sizeFor = (w) => (w < 640 ? 150 : w < 1100 ? 190 : 220);
+    // every 4x4 block holds all 16 sports, and cells are sized so 4 rows always fit
+    const sizeFor = (w, h) => Math.max(84, Math.min(210, Math.floor((h - 24) / 4), Math.floor((w - 16) / 4)));
     let vw = stage.clientWidth || 1200, vh = stage.clientHeight || 640;
-    let base = sizeFor(vw), size = base, tSize = base;
-    let off = { x: vw / 2 - size / 2, y: vh / 2 - size / 2 }, tOff = { x: off.x, y: off.y };
+    let base = sizeFor(vw, vh), size = base, tSize = base;
+    let off = { x: vw / 2 - 2 * size, y: vh / 2 - 2 * size }, tOff = { x: off.x, y: off.y };
+    const snapY = (y) => { const o = vh / 2 - 2 * size; return o + Math.round((y - o) / size) * size; };
+    const snapX = (x) => { const o = vw / 2 - 2 * size; return o + Math.round((x - o) / size) * size; };
+    const narrow = () => vw < 640;
     let iner = { x: 0, y: 0 }, vel = { x: 0, y: 0 }, mOff = { x: 0, y: 0 }, tmOff = { x: 0, y: 0 };
     let pressing = false, dragging = false, inerOn = false, hovering = false, focusOn = false;
     let press = { x: 0, y: 0 }, start = { x: 0, y: 0 }, last = { x: 0, y: 0, t: 0 }, pressTimer = 0;
@@ -240,7 +244,7 @@ class Component extends DCLogic {
         const meta = mk('div', 'sg-meta', el);
         const nm = mk('span', 'sg-name', meta);
         const kd = mk('span', 'sg-kind', meta);
-        const idx = (((gx + gy * 3) % items.length) + items.length) % items.length;
+        const idx = (((gx % 4) + 4) % 4) + 4 * (((gy % 4) + 4) % 4);
         img.src = items[idx].src; nm.textContent = items[idx].name; kd.textContent = items[idx].kind;
         el.dataset.i = String(idx);
         c = cells[key] = { el: el, w: 0 };
@@ -260,12 +264,12 @@ class Component extends DCLogic {
           live[x + ':' + y] = 1;
           const L = x * size + ox, T = y * size + oy;
           const dx = (L + size / 2 - vw / 2) / (vw / 2);
-          const ang = Math.max(-1.6, Math.min(1.6, dx)) * maxA;
+          const ang = Math.max(-1.4, Math.min(1.4, dx)) * maxA;
           const z = -radius * (Math.cos(ang) - 1);
           const ef = Math.min(1, Math.abs(dx));
           if (c.w !== size) { c.el.style.width = size + 'px'; c.el.style.height = size + 'px'; c.w = size; }
           c.el.style.transform = 'translate3d(' + L.toFixed(1) + 'px,' + T.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(' + (-ang * 180 / Math.PI).toFixed(2) + 'deg) scale(' + (1 - C.edgeFade * ef * ef).toFixed(3) + ')';
-          c.el.style.opacity = (1 - 0.4 * ef * C.arcAmount).toFixed(3);
+          c.el.style.opacity = (1 - 0.3 * ef * C.arcAmount).toFixed(3);
         }
       }
       for (const k in cells) { if (!live[k]) { cells[k].el.remove(); delete cells[k]; } }
@@ -277,7 +281,8 @@ class Component extends DCLogic {
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
       size += (tSize - size) * 0.15; if (Math.abs(size - tSize) < 0.05) size = tSize;
-      if (!reduce && !pressing && !hovering && !focusOn && !inerOn && !(self.state && self.state.motionOff)) tOff.x -= C.drift * dt;
+      if (!reduce && !narrow() && !pressing && !hovering && !focusOn && !inerOn && !(self.state && self.state.motionOff)) tOff.x -= C.drift * dt;
+      if (!pressing && !inerOn) { tOff.y = snapY(tOff.y); if (narrow()) tOff.x = snapX(tOff.x); }
       if (!dragging) {
         off.x += (tOff.x - off.x) * 0.15; off.y += (tOff.y - off.y) * 0.15;
         if (Math.abs(off.x - tOff.x) < 0.1) off.x = tOff.x;
@@ -458,7 +463,7 @@ class Component extends DCLogic {
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(() => {
         vw = stage.clientWidth || vw; vh = stage.clientHeight || vh;
-        const nb = sizeFor(vw);
+        const nb = sizeFor(vw, vh);
         if (nb !== base) { tOff = pinned(size, nb, { x: vw / 2, y: vh / 2 }, off); base = nb; if (!pressing) tSize = nb; }
         kick();
       });
