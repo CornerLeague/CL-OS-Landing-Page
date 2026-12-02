@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs>
+<radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#211b33"/><stop offset="1" stop-color="#0c0b12"/></radialGradient>
+<filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="3" seed="97"/><feDisplacementMap in="SourceGraphic" scale="46"/><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="100"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter>
+<filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="106"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="97"/><feColorMatrix type="saturate" values="0"/></filter>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="9" stroke="#f4efe6" stroke-width="1.3" stroke-opacity=".45"/></pattern>
+
+</defs>
+<rect width="400" height="400" fill="url(#bg)"/>
+<g filter="url(#wash)"><circle cx="205" cy="215" r="128" fill="#3d7a4f" fill-opacity=".5"/><circle cx="272" cy="140" r="76" fill="#e3b454" fill-opacity=".42"/><circle cx="118" cy="292" r="54" fill="#e3b454" fill-opacity=".25"/></g>
+<g filter="url(#rough)"><circle cx="148" cy="278" r="28" fill="#efe6d4"/><path d="M222 300 L180 300 Q166 300 168 314 L174 330 Q178 336 192 334 L238 320 Q248 316 242 304 Z" fill="#9aa0ad"/><path d="M296 54 L314 62 L300 112 L282 104 Z" fill="#101113"/></g>
+<g filter="url(#rough)" fill="none" stroke="#f4efe6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M306 58 L226 302"/><path d="M296 54 L314 62 L300 112 L282 104 Z"/><path d="M222 300 L180 300 Q166 300 168 314 L174 330 Q178 336 192 334 L238 320 Q248 316 242 304 Z"/><path d="M136 308 L160 308 L152 314 L151 350 L147 350 L146 314 Z"/><path d="M60 352 Q200 340 340 352"/></g>
+<g filter="url(#rough2)" fill="none" stroke="#f4efe6" stroke-width="1.3" stroke-opacity=".5" stroke-linecap="round" stroke-linejoin="round" transform="translate(3.5 2.5)"><path d="M306 58 L226 302"/><path d="M296 54 L314 62 L300 112 L282 104 Z"/><path d="M222 300 L180 300 Q166 300 168 314 L174 330 Q178 336 192 334 L238 320 Q248 316 242 304 Z"/><path d="M136 308 L160 308 L152 314 L151 350 L147 350 L146 314 Z"/><path d="M60 352 Q200 340 340 352"/></g>
+<g filter="url(#rough)" fill="none" stroke="#3b3a40" stroke-width="1.8"><circle cx="140" cy="268" r="3"/><circle cx="152" cy="262" r="3"/><circle cx="162" cy="272" r="3"/><circle cx="148" cy="280" r="3"/><circle cx="134" cy="282" r="3"/><circle cx="158" cy="286" r="3"/><circle cx="144" cy="292" r="3"/><circle cx="148" cy="278" r="28" stroke-width="2.6"/></g>
+<rect width="400" height="400" filter="url(#grain)" opacity=".09"/>
+<rect x="14" y="14" width="372" height="372" rx="6" fill="none" stroke="#f4efe6" stroke-opacity=".12" stroke-width="1.5"/>
+</svg>
