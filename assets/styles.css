@@ -609,3 +609,16 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .footer-top{flex-direction:column;align-items:flex-start}
 .footer-bottom{flex-direction:column;align-items:flex-start}
 }
+
+/* step boxes: no background words, bolder copy */
+.sp-ghost{display:none}
+.step.sp{justify-content:flex-end;gap:16px}
+.sp-k{position:relative;display:flex;align-items:center;gap:12px;font:italic 700 clamp(24px,2.3vw,38px)/1 var(--display);text-transform:uppercase;letter-spacing:.01em;color:var(--acc)}
+.sp-n{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:1.45em;padding:0 .4em;border:2px solid currentColor;border-radius:9999px;font:700 .5em/1 var(--display);letter-spacing:.06em;font-style:normal}
+.step.sp .sp-txt{font:700 clamp(19px,calc(1.05vw + 9px),27px)/1.22 var(--sans);letter-spacing:-.025em;max-width:22em;text-wrap:balance;margin:0}
+.step.sp .sp-k{transform:skewX(3deg)}
+.sp-ht{opacity:.45}
+.steps .step.sp:nth-child(1){--acc:#c7a9ec}
+.steps .step.sp:nth-child(2) .sp-k{color:#21160f}
+.steps .step.sp:nth-child(3){--acc:#f2d8ff}
+@media (max-width:640px){.step.sp .sp-txt{font-size:19px;max-width:none}.sp-k{font-size:26px}}
