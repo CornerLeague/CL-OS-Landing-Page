@@ -698,10 +698,11 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .mn-field{opacity:0;transition:opacity .5s ease}
 .mn.open .mn-field{opacity:1;transition-delay:.5s}
 .mn-shape .se{opacity:0;transform:scale(.5) rotate(-10deg);transform-box:fill-box;transform-origin:center;transition:opacity .3s cubic-bezier(.55,0,1,.45),transform .3s cubic-bezier(.55,0,1,.45)}
-.mn-panel:has(.mn-item:nth-child(1) .mn-link:hover) .s1 .se,.mn-panel:has(.mn-item:nth-child(1) .mn-link:focus-visible) .s1 .se,
-.mn-panel:has(.mn-item:nth-child(2) .mn-link:hover) .s2 .se,.mn-panel:has(.mn-item:nth-child(2) .mn-link:focus-visible) .s2 .se,
-.mn-panel:has(.mn-item:nth-child(3) .mn-link:hover) .s3 .se,.mn-panel:has(.mn-item:nth-child(3) .mn-link:focus-visible) .s3 .se,
-.mn-panel:has(.mn-item:nth-child(4) .mn-link:hover) .s4 .se,.mn-panel:has(.mn-item:nth-child(4) .mn-link:focus-visible) .s4 .se{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.34,1.56,.64,1) calc(var(--k) * .08s),transform .6s cubic-bezier(.34,1.56,.64,1) calc(var(--k) * .08s)}
+.mn-panel:has(.mn-item:nth-child(1) .mn-link:hover) .s0 .se,.mn-panel:has(.mn-item:nth-child(1) .mn-link:focus-visible) .s0 .se,
+.mn-panel:has(.mn-item:nth-child(2) .mn-link:hover) .s1 .se,.mn-panel:has(.mn-item:nth-child(2) .mn-link:focus-visible) .s1 .se,
+.mn-panel:has(.mn-item:nth-child(3) .mn-link:hover) .s2 .se,.mn-panel:has(.mn-item:nth-child(3) .mn-link:focus-visible) .s2 .se,
+.mn-panel:has(.mn-item:nth-child(4) .mn-link:hover) .s3 .se,.mn-panel:has(.mn-item:nth-child(4) .mn-link:focus-visible) .s3 .se,
+.mn-panel:has(.mn-item:nth-child(5) .mn-link:hover) .s4 .se,.mn-panel:has(.mn-item:nth-child(5) .mn-link:focus-visible) .s4 .se{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.34,1.56,.64,1) calc(var(--k) * .08s),transform .6s cubic-bezier(.34,1.56,.64,1) calc(var(--k) * .08s)}
 .mn-content{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:calc(var(--g) + 92px) clamp(22px,6vw,48px) clamp(28px,5vw,44px);overflow-y:auto}
 .mn-kicker{margin:0 0 14px;font:italic 700 14px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#c7a9ec}
 .mn-list{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
