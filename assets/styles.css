@@ -848,3 +848,17 @@ ol.steps::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;pointer-e
 .fx-more .btn{min-height:58px;padding:0 40px;font-size:17px;box-shadow:none}
 .fx-more .btn .ico{width:20px;height:20px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .fx-more .btn:hover .ico{transform:translateX(4px)}
+
+/* phone menu: smaller rows so the Create your league button shows without scrolling */
+@media (max-width:640px){
+.mn-content{padding:calc(var(--g) + 78px) 22px 24px}
+.mn-kicker{margin-bottom:10px;font-size:12px}
+.mn-link{gap:12px;padding:11px 6px}
+.mn-num{font-size:13px}
+.mn-text{font-size:clamp(26px,8vw,34px);line-height:1}
+.mn-arrow{width:20px;height:20px}
+.mn-hover{inset:4px 0;border-radius:10px}
+.mn-foot{gap:12px;margin-top:0;padding-top:26px}
+.mn-foot .btn{min-height:52px;padding:0 28px;font-size:16px}
+}
+@media (max-width:640px) and (max-height:620px){.mn-content{padding-top:calc(var(--g) + 66px)}.mn-link{padding:8px 6px}.mn-text{font-size:24px}}
