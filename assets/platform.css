@@ -787,3 +787,10 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .fs-tags{margin:auto 0 0;padding-top:6px;font:italic 600 13px/1.45 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#c7a9ec}
 @media (max-width:1180px){.fs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.fs-band{padding-block:56px}.fs-grid{grid-template-columns:minmax(0,1fr);gap:12px}.fs-card{flex-direction:row;flex-wrap:wrap;align-items:flex-start;column-gap:14px;row-gap:8px;padding:18px}.fs-ico{width:40px;height:40px;border-radius:12px;flex:none}.fs-ico svg{width:20px;height:20px}.fs-title{flex:1 1 0;min-width:0;margin:0;align-self:center;font-size:18px}.fs-desc,.fs-tags{flex-basis:100%}}
+
+/* Platform: feature suite is now the opening section, an inset dark panel below the header */
+.fs-band.fs-top{margin:calc(var(--g) + clamp(84px,7vw,108px)) var(--g) 0;border-radius:32px}
+@media (min-width:1600px){.fs-band.fs-top{margin-inline:auto;max-width:calc(1600px - 2 * var(--g))}}
+.cl{display:flow-root}
+.fs-top .h1{margin:0}
+@media (max-width:640px){.fs-band.fs-top{margin-top:calc(var(--g) + 76px);border-radius:24px}}
