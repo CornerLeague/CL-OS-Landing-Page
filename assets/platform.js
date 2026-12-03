@@ -172,6 +172,9 @@ class Component extends DCLogic {
     try { document.documentElement.style.overflow = open ? 'hidden' : ''; } catch (e) {}
   }
   componentDidMount() {
+    this.onHdrScroll = () => { const y = window.scrollY || document.documentElement.scrollTop || 0; const on = y > 40; if (on !== !!this.state.scrolled) this.setState({ scrolled: on }); };
+    window.addEventListener('scroll', this.onHdrScroll, { passive: true });
+    this.onHdrScroll();
     this.onMenuKey = (e) => { if (e.key === 'Escape' && this.state.menuOpen) this.setMenu(false); };
     window.addEventListener('keydown', this.onMenuKey);
     this.timer = setInterval(() => { this.tick(); this.playAll(); }, 1000);
@@ -191,6 +194,7 @@ class Component extends DCLogic {
     }
   }
   componentWillUnmount() {
+    if (this.onHdrScroll) window.removeEventListener('scroll', this.onHdrScroll);
     if (this.onMenuKey) window.removeEventListener('keydown', this.onMenuKey);
     if (this.onWake) ['visibilitychange', 'pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((ev) => document.removeEventListener(ev, this.onWake));
     if (this.ftObs) this.ftObs.disconnect();
@@ -338,6 +342,7 @@ class Component extends DCLogic {
     if (hl) rootClass += ' show-tbd';
     if (s.motionOff) rootClass += ' still';
     if (s.menuOpen) rootClass += ' menu-open';
+    if (s.scrolled) rootClass += ' scrolled';
 
     return {
       rootClass: rootClass,
