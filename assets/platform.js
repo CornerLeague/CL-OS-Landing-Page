@@ -826,6 +826,7 @@ void main(){
     window.addEventListener('resize', this.csOnResize);
     el.addEventListener('click', this.csOnClick);
     this.csSetMode();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.csEl === el) { this.csGeo = null; this.csRender(this.csCur); } });
   }
   csStop() {
     if (this.csOnScroll) window.removeEventListener('scroll', this.csOnScroll);
@@ -914,7 +915,14 @@ void main(){
     if (this.csHint) this.csHint.style.left = rx.toFixed(1) + 'px';
     this.csCards.forEach((c) => { c.style.width = cardW.toFixed(1) + 'px'; c.style.height = cardH.toFixed(1) + 'px'; c.style.marginLeft = (-cardW / 2).toFixed(1) + 'px'; c.style.marginTop = (-cardH / 2).toFixed(1) + 'px'; });
     const innerR = ringR - (cardH * g.ringScale) / 2;
-    this.csEl.style.setProperty('--lab', clamp(Math.min(cardH * 0.16, innerR * 0.3), 22, 60).toFixed(1) + 'px');
+    // As large as fits: the widest line must clear the cards at the ring's left and right.
+    let lab = clamp(Math.min(cardH * 0.24, innerR * 0.42), 28, 84);
+    this.csEl.style.setProperty('--lab', lab.toFixed(1) + 'px');
+    if (this.csLabel && this.csLabel.offsetWidth) {
+      const room = 2 * (ringR - (cardH * g.ringScale) / 2) - 36;
+      const wNow = this.csLabel.offsetWidth;
+      if (wNow > room) { lab = Math.max(22, (lab * room) / wNow); this.csEl.style.setProperty('--lab', lab.toFixed(1) + 'px'); }
+    }
     this.csEl.style.setProperty('--txw', Math.max(260, dx - cardW / 2 - L - (W < 1026 ? 28 : 48)).toFixed(0) + 'px');
     this.csGeo = g;
     return g;
