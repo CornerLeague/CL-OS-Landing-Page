@@ -888,20 +888,15 @@ background-color:#0a0a0e;background-image:radial-gradient(900px 700px at 8% 28%,
 [data-rv="1"]{transition:opacity 1.2s cubic-bezier(.45,0,.2,1),translate 1.4s cubic-bezier(.45,0,.15,1),filter 1.2s cubic-bezier(.45,0,.2,1)}
 @media (hover:hover) and (pointer:fine){[data-rv="0"]{filter:blur(12px)}}
 @media (prefers-reduced-motion: reduce){[data-rv]{opacity:1;translate:none;filter:none;transition:none}}
-/* ticket warp carousel (ring of tickets that spins and folds away at the edges) */
+/* ticket warp carousel: WebGL ring with the wide-lens flare at the edges */
 .ticket-showcase-gallery{display:block}
-.tw{position:relative;width:100%;height:560px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%)}
+.tw{position:relative;width:100%;height:560px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
 .tw:active{cursor:grabbing}
-.tw::before,.tw::after{content:"";position:absolute;top:0;bottom:0;width:17%;z-index:900;pointer-events:none;-webkit-backdrop-filter:blur(9px) saturate(1.5) brightness(1.12);backdrop-filter:blur(9px) saturate(1.5) brightness(1.12)}
-.tw::before{left:0;-webkit-mask-image:linear-gradient(90deg,#000 30%,transparent);mask-image:linear-gradient(90deg,#000 30%,transparent)}
-.tw::after{right:0;-webkit-mask-image:linear-gradient(270deg,#000 30%,transparent);mask-image:linear-gradient(270deg,#000 30%,transparent)}
 .tw:focus-visible{outline:2px solid #c7a9ec;outline-offset:-2px}
-.tw-glows{position:absolute;inset:0;pointer-events:none;z-index:0}
-.tw-glow{position:absolute;left:0;top:0;display:block;opacity:0;border-radius:50%;will-change:transform,opacity;filter:blur(6px)}
-.tw-card{position:absolute;left:50%;top:50%;width:256px;margin-left:-128px;transform-origin:50% 50%;will-change:transform;pointer-events:none}
-.tw-card .ticket-sample{position:relative;width:256px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
-.tw-card .ticket-sample-title span{font-size:34px}
-.tw-shade{position:absolute;inset:0;background:#05050a;opacity:0;pointer-events:none}
+.tw-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tw-src{position:absolute;left:-100000px;top:0;visibility:hidden;pointer-events:none}
+.tw-src .ticket-sample{width:256px;margin-bottom:20px}
+.tw-src .ticket-sample-title span{font-size:34px}
 .tw-cap{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:6px;font:italic 600 15px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#c7a9ec}
 .tw-dots{display:inline-flex;gap:8px}
 .tw-dot{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer;transition:background .3s,transform .3s}
@@ -914,6 +909,6 @@ background-color:#0a0a0e;background-image:radial-gradient(900px 700px at 8% 28%,
 .ticket-showcase-copy > .h1{order:0}
 .ticket-showcase-gallery{order:1;margin:22px calc(var(--g) * -1) 6px}
 .ticket-showcase-copy > .btn{align-self:flex-start}
-.tw{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+.tw{-webkit-mask-image:none;mask-image:none}
 }
 @media (max-width:640px){.ticket-showcase-gallery{display:block;overflow:visible;padding:0;margin:20px calc(var(--g) * -1) 4px}}
