@@ -899,7 +899,7 @@ void main(){
     this.csLastWheel = now;
     const H = this.csWH || (this.csWH = []);
     // a pause in the event stream, or a change of direction, starts a new gesture
-    if (gap > 140 || (this.csLocked && dir !== this.csGDir && ad > 6)) { this.csLocked = false; this.csAcc = 0; this.csAcc2 = 0; H.length = 0; this.csPeak = 0; }
+    if (gap > 140 || (this.csLocked && dir !== this.csGDir && ad > 6)) { this.csLocked = false; this.csDriving = false; this.csAcc = 0; this.csAcc2 = 0; H.length = 0; this.csPeak = 0; }
     // trackpad momentum: the last few deltas keep shrinking. A sharp jump on top of it is a fresh push.
     let le = 0, lt = 0;
     for (let i = Math.max(1, H.length - 4); i < H.length; i++) { if (H[i] <= H[i - 1]) le++; if (H[i] < H[i - 1]) lt++; }
@@ -911,7 +911,12 @@ void main(){
     H.push(ad); if (H.length > 10) H.shift();
     if (spike) this.csPeak = ad; else if (ad > (this.csPeak || 0)) this.csPeak = ad;
     const r = this.csRange(), y = window.scrollY, K = this.csCards.length;
+    // The browser has already decided this gesture scrolls natively (it began outside the wheel);
+    // it can't be held back here, so the scroll guard keeps it from carrying into the wheel.
+    if (!e.cancelable) { this.csNativeAt = now; return; }
     if (this.csScrollTw) { e.preventDefault(); return; }
+    // A gesture that began on the wheel and carried on past it: keep scrolling the page for it.
+    if (this.csDriving) { e.preventDefault(); this.csDrive(dy); return; }
     const inside = y >= r.start - 2 && y <= r.end + 2;
     if (!inside) {
       const fromBelow = dy < 0 && y > r.end && y + dy < r.end + 2;
@@ -927,10 +932,13 @@ void main(){
     const atEdge = (dir > 0 && cur >= K - 1e-3) || (dir < 0 && cur <= 1e-3);
     const since = now - (this.csLastStepAt || -1e9);
     if (atEdge) {
-      // At the first or last feature only the coasting tail of the swipe that landed here is held back.
-      // A fresh swipe, or steady scrolling, carries straight on through the page, even with no pause in between.
-      if (this.csLocked && !spike && (coasting || since < 320)) { e.preventDefault(); return; }
+      // At the first or last feature: hold back only the tail of the swipe that just landed here, then
+      // scroll the page on ourselves. Some browsers won't restart native scrolling partway through a
+      // gesture they've seen held back (that's what made a click necessary), so we never hand it back mid-gesture.
+      e.preventDefault();
+      if (this.csLocked && !spike && (since < 650 || (coasting && since < 1500))) return;
       this.csLocked = false; this.csAcc = 0; this.csAcc2 = 0;
+      this.csDriving = true; this.csDrive(dy);
       return;
     }
     e.preventDefault();
@@ -981,16 +989,44 @@ void main(){
     if (Math.abs(dy) < 36) return;
     this.csGoto(this.csNext(dy > 0 ? 1 : -1), 'touch');
   }
+  csDrive(dy) {
+    const de = document.documentElement;
+    const max = Math.max(0, de.scrollHeight - window.innerHeight);
+    const base = this.csDriveTo == null ? window.scrollY : this.csDriveTo;
+    this.csDriveTo = Math.max(0, Math.min(max, base + dy));
+    if (this.csDriveRaf) return;
+    let last = performance.now();
+    this.csDriveAt = window.scrollY;
+    const st = (now) => {
+      this.csDriveRaf = 0;
+      if (this.csDriveTo == null) return;
+      const y = window.scrollY;
+      // something else moved the page (a link, a click, the scrollbar): let go
+      if (Math.abs(y - this.csDriveAt) > 3) { this.csDriveTo = null; return; }
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
+      const d = this.csDriveTo - y;
+      if (Math.abs(d) < 2) { this.csJump(Math.round(this.csDriveTo)); this.csDriveTo = null; return; }
+      const step = d * (1 - Math.exp(-dt * 20));
+      const ny = Math.round(y + (Math.abs(step) < 1 ? Math.sign(d) : step));
+      this.csJump(ny);
+      this.csDriveAt = window.scrollY;
+      this.csDriveRaf = requestAnimationFrame(st);
+    };
+    this.csDriveRaf = requestAnimationFrame(st);
+  }
   csGuard() {
     // a touch fling that started outside can carry the page into the pinned stretch; stop it at the edge
     if (!this.csEl || this.csMode !== 'roll' || this.csT || this.csScrollTw) { this.csPrevY = window.scrollY; return; }
     const now = performance.now(), y = window.scrollY, py = this.csPrevY == null ? y : this.csPrevY;
     this.csPrevY = y;
+    const nativeWheel = this.csNativeAt && now - this.csNativeAt < 160;
     if (this.csHoldUntil && now < this.csHoldUntil) {
+      if (nativeWheel) this.csHoldUntil = Math.max(this.csHoldUntil, now + 200);
       if (Math.abs(y - this.csHoldY) > 2) { this.csJump(this.csHoldY); this.csPrevY = this.csHoldY; }
       return;
     }
-    if (!this.csLastTouchEnd || now - this.csLastTouchEnd > 1600) return;
+    if (this.csDriveTo != null) return;
+    if (!nativeWheel && (!this.csLastTouchEnd || now - this.csLastTouchEnd > 1600)) return;
     const r = this.csRange();
     let k = -1;
     if (py > r.end + 2 && y <= r.end + 2) k = this.csCards.length;
@@ -1021,6 +1057,8 @@ void main(){
     if (this.csOnTS) { window.removeEventListener('touchstart', this.csOnTS); window.removeEventListener('touchmove', this.csOnTM); window.removeEventListener('touchend', this.csOnTE); window.removeEventListener('touchcancel', this.csOnTE); }
     if (this.csOnKey) window.removeEventListener('keydown', this.csOnKey);
     if (this.csSTRaf) cancelAnimationFrame(this.csSTRaf);
+    if (this.csDriveRaf) cancelAnimationFrame(this.csDriveRaf);
+    this.csDriveRaf = 0; this.csDriveTo = null; this.csDriving = false;
     this.csTween = null; this.csScrollTw = null; this.csLocked = false; this.csRC = null;
     if (typeof document !== 'undefined') document.documentElement.classList.remove('cs-pinned'); this.csPinned = false;
     if (this.csOnClick && this.csEl) this.csEl.removeEventListener('click', this.csOnClick);
