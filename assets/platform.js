@@ -800,17 +800,14 @@ void main(){
     kick();
   }
   csAttach(el) {
+    this.CS_HOLD = 0.42; this.CS_END = 0.6;
     if (el === this.csEl) return;
     this.csStop();
     this.csEl = el;
     if (!el || typeof window === 'undefined') return;
     this.csGrab();
     this.csCur = 0; this.csTarget = 0; this.csActive = -1; this.csGeo = null;
-    this.csOnScroll = () => {
-      this.csMeasure(); this.csKick();
-      clearTimeout(this.csSettle);
-      this.csSettle = setTimeout(() => { if (this.csMode === 'roll') { this.csTarget = Math.round(this.csTarget); this.csKick(); } }, 160);
-    };
+    this.csOnScroll = () => { this.csMeasure(); this.csKick(); };
     this.csOnResize = () => { this.csGeo = null; this.csSetMode(); };
     this.csOnClick = (e) => {
       const b = e.target && e.target.closest ? e.target.closest('.ww-ib') : null;
@@ -819,7 +816,8 @@ void main(){
       if (this.csMode === 'roll') {
         const top = this.csEl.getBoundingClientRect().top + window.scrollY;
         const span = Math.max(1, this.csEl.offsetHeight - window.innerHeight);
-        window.scrollTo({ top: top + ((i + 1) / this.csCards.length) * span, behavior: 'smooth' });
+        // land in the middle of that feature's resting stretch
+        window.scrollTo({ top: top + ((i + 1 + this.CS_HOLD / 2) / (this.csCards.length + this.CS_END)) * span, behavior: 'smooth' });
       } else { this.csTarget = i + 1; this.csKick(); }
     };
     window.addEventListener('scroll', this.csOnScroll, { passive: true });
@@ -868,16 +866,30 @@ void main(){
     const r = this.csEl.getBoundingClientRect();
     const span = Math.max(1, this.csEl.offsetHeight - window.innerHeight);
     const p = Math.min(1, Math.max(0, -r.top / span));
-    this.csTarget = p * this.csCards.length;
+    // Sticky steps: the scroll is split into one stretch per turn. For the first part of each
+    // stretch the wheel holds still on the current feature, then it eases round to the next one.
+    // The wheel position is a pure function of scroll, so it never runs ahead or snaps back.
+    const K = this.csCards.length, HOLD = this.CS_HOLD;
+    const x = p * (K + this.CS_END);
+    const seg = Math.floor(x);
+    if (seg >= K) { this.csTarget = K; return; }
+    const e = Math.min(1, Math.max(0, (x - seg - HOLD) / (1 - HOLD)));
+    this.csTarget = seg + e * e * (3 - 2 * e);
   }
   csKick(force) {
     if (this.csMode === 'grid') return;
     if (force) this.csRender(this.csCur);
     if (this.csRaf) return;
-    const step = () => {
+    let last = performance.now();
+    const step = (now) => {
       this.csRaf = 0;
+      const dt = Math.min(0.05, Math.max(0.001, ((now || performance.now()) - last) / 1000));
+      last = now || performance.now();
       const d = this.csTarget - this.csCur;
-      if (Math.abs(d) < 0.0005) this.csCur = this.csTarget; else this.csCur += d * 0.12;
+      // frame-rate independent glide; never more than one feature behind the scroll
+      const k = 1 - Math.exp(-dt * (this.csMode === 'roll' ? 7 : 7.5));
+      if (Math.abs(d) < 0.0005) this.csCur = this.csTarget;
+      else { this.csCur += d * k; if (Math.abs(this.csTarget - this.csCur) > 1) this.csCur = this.csTarget - Math.sign(d); }
       this.csRender(this.csCur);
       if (this.csCur !== this.csTarget) this.csRaf = requestAnimationFrame(step);
     };

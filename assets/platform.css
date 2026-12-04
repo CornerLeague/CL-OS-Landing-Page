@@ -773,7 +773,7 @@ ol.steps{grid-template-columns:minmax(0,1fr);gap:12px}
 .cl{display:flow-root}
 .cs{position:relative}
 .cs-stage{position:relative;height:clamp(760px,62vw,900px);overflow:hidden;background:var(--bg-page);user-select:none}
-.cs[data-mode="roll"]{height:calc(100vh + 8 * 62vh);height:calc(100svh + 8 * 62svh)}
+.cs[data-mode="roll"]{height:calc(100vh + 8.6 * 85vh);height:calc(100svh + 8.6 * 85svh)}
 .cs[data-mode="roll"] .cs-stage{position:sticky;top:0;height:100vh;height:100svh}
 .cs-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(30% 42% at 60% 54%,rgba(116,56,184,.10),transparent 70%),radial-gradient(26% 36% at 24% 50%,rgba(242,155,88,.08),transparent 70%)}
 .ww-wheel{position:absolute;left:50%;top:53%;width:0;height:0;transform-style:preserve-3d}
