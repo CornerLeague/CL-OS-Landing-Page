@@ -849,7 +849,7 @@ void main(){
   }
   csRestY(k) {
     const K = this.csCards.length, r = this.csRange();
-    const x = k <= 0 ? 0 : (k >= K ? K + this.CS_END * 0.5 : k + this.CS_HOLD * 0.5);
+    const x = k <= 0 ? 0 : (k >= K ? K + this.CS_END - 0.06 : k + this.CS_HOLD * 0.5);
     return Math.round(r.start + (x / (K + this.CS_END)) * r.span);
   }
   csNow() { return this.csTween ? this.csTween.to : this.csTarget; }
@@ -865,6 +865,8 @@ void main(){
     if (!this.csEl || this.csMode !== 'roll') return;
     const K = this.csCards.length;
     k = Math.max(0, Math.min(K, k));
+    const goal = this.csTween ? this.csTween.to : this.csTarget;
+    if (Math.abs(goal - k) < 1e-3 && (this.csTween || Math.abs(this.csCur - k) < 1e-3)) return;
     const from = this.csCur;
     const big = (Math.min(from, k) < 1);
     const touch = src === 'touch';
@@ -973,7 +975,10 @@ void main(){
       if (Math.abs(dx) > Math.abs(dy)) { T.cap = false; return; }
       const r = this.csRange(), y = window.scrollY, K = this.csCards.length, cur = this.csNow(), dir = dy > 0 ? 1 : -1;
       const inside = y >= r.start - 2 && y <= r.end + 2;
-      const atEdge = !this.csBusy() && ((dir > 0 && cur >= K - 1e-3) || (dir < 0 && cur <= 1e-3));
+      // At the first or last feature the next swipe scrolls the page. Only a swipe in the first moment of the
+      // turn that landed there is still held (re-turning to the same feature must never keep the page pinned).
+      const tw = this.csTween, landing = !!(tw && performance.now() - tw.t0 < 250);
+      const atEdge = !landing && ((dir > 0 && cur >= K - 1e-3) || (dir < 0 && cur <= 1e-3));
       T.cap = inside && !atEdge;
     }
     if (T.cap && e.cancelable) e.preventDefault();
