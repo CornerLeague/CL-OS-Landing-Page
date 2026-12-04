@@ -913,3 +913,10 @@ background-color:#0a0a0e;background-image:radial-gradient(900px 700px at 8% 28%,
 .tw{-webkit-mask-image:none;mask-image:none}
 }
 @media (max-width:640px){.ticket-showcase-gallery{display:block;overflow:visible;padding:0;margin:20px calc(var(--g) * -1) 4px}}
+/* desktop wheel: lighter compositing while it turns */
+@media (hover:hover) and (pointer:fine){
+.ww-face{will-change:transform}
+.cs-stage{contain:layout paint}
+html.cs-pinned .cl.dark.scrolled .hdr{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(12,12,16,.9)}
+html.cs-pinned .hdr .navbar{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
