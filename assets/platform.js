@@ -804,15 +804,7 @@ void main(){
     this.csStop();
     this.csEl = el;
     if (!el || typeof window === 'undefined') return;
-    this.csStage = el.querySelector('.cs-stage');
-    this.csWheel = el.querySelector('.ww-wheel');
-    this.csCards = Array.prototype.slice.call(el.querySelectorAll('.ww-card'));
-    this.csFaces = this.csCards.map((c) => c.firstElementChild);
-    this.csTx = Array.prototype.slice.call(el.querySelectorAll('.ww-tx'));
-    this.csIb = Array.prototype.slice.call(el.querySelectorAll('.ww-ib'));
-    this.csLabel = el.querySelector('.ww-label');
-    this.csIdx = el.querySelector('.ww-idx');
-    this.csHint = el.querySelector('.ww-hint');
+    this.csGrab();
     this.csCur = 0; this.csTarget = 0; this.csActive = -1; this.csGeo = null;
     this.csOnScroll = () => {
       this.csMeasure(); this.csKick();
@@ -927,7 +919,22 @@ void main(){
     this.csGeo = g;
     return g;
   }
+  csGrab() {
+    const el = this.csEl;
+    this.csStage = el.querySelector('.cs-stage');
+    this.csWheel = el.querySelector('.ww-wheel');
+    this.csCards = Array.prototype.slice.call(el.querySelectorAll('.ww-card'));
+    this.csFaces = this.csCards.map((c) => c.firstElementChild);
+    this.csTx = Array.prototype.slice.call(el.querySelectorAll('.ww-tx'));
+    this.csIb = Array.prototype.slice.call(el.querySelectorAll('.ww-ib'));
+    this.csLabel = el.querySelector('.ww-label');
+    this.csIdx = el.querySelector('.ww-idx');
+    this.csHint = el.querySelector('.ww-hint');
+    this.csGeo = null; this.csActive = -1;
+  }
   csRender(t) {
+    // The page can swap in fresh copies of the wheel's parts (a text edit, say); pick them up and re-place them.
+    if (this.csEl && ((this.csLabel && !this.csLabel.isConnected) || (this.csCards && this.csCards[0] && !this.csCards[0].isConnected))) this.csGrab();
     const st = this.csStage;
     if (!st || this.csMode === 'grid') return;
     const g = this.csGeo || this.csGeometry();

@@ -866,6 +866,7 @@ background-color:#0a0a0e;background-image:radial-gradient(900px 700px at 8% 28%,
 .cs[data-layout="stack"] .ww-tg{margin:10px auto 0;font-size:12px}
 .cs[data-layout="stack"] .ww-hint{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
 .cs[data-layout="stack"] .ww-face{border-radius:14px}
+.cs[data-layout="stack"] .ww-label{top:47%}
 .cs[data-layout="stack"] .ww-num{font-size:13px;left:10px;bottom:8px}
 .cl.dark .cs[data-layout="stack"] .cs-stage::after{opacity:var(--e,1);height:50%;background:linear-gradient(0deg,#0a0a0e 0%,#0a0a0e 46%,rgba(10,10,14,.75) 72%,rgba(10,10,14,0) 100%)}
 .cs[data-layout="stack"] .cs-stage::before{height:clamp(90px,13svh,130px)}
