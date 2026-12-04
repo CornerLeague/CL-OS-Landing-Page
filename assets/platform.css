@@ -869,3 +869,17 @@ background-color:#0a0a0e;background-image:radial-gradient(900px 700px at 8% 28%,
 .cs[data-layout="stack"] .ww-num{font-size:13px;left:10px;bottom:8px}
 .cl.dark .cs[data-layout="stack"] .cs-stage::after{opacity:var(--e,1);height:50%;background:linear-gradient(0deg,#0a0a0e 0%,#0a0a0e 46%,rgba(10,10,14,.75) 72%,rgba(10,10,14,0) 100%)}
 .cs[data-layout="stack"] .cs-stage::before{height:clamp(90px,13svh,130px)}
+/* draft board: whole board on screen, edge to edge, on phones */
+@media (max-width:640px){
+.cl.dark .app{margin-left:calc(-1 * var(--g));margin-right:calc(-1 * var(--g));border-radius:0;border-left:0;border-right:0}
+.cl .app-body{padding:20px 10px 22px}
+.cl .app-body > *:not(.draft-grid),.cl .draft-grid > div:first-child{padding-left:6px;padding-right:6px}
+.cl .board-wrap{overflow:visible}
+.cl .board{grid-template-columns:20px repeat(4,minmax(0,1fr));gap:3px;min-width:0}
+.cl .bhead{font-size:clamp(11px,3.1vw,14px);padding:6px 2px 6px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl .rlabel{font-size:13px;justify-content:flex-start}
+.cl .cell{min-height:62px;padding:7px 6px;gap:4px;border-radius:4px}
+.cl .cell-code{font-size:11px}
+.cl .cell-name{font-size:clamp(11px,3vw,13px);line-height:1.15;overflow-wrap:anywhere}
+.cl .cell-sub{font-size:10.5px}
+}
