@@ -221,7 +221,7 @@ class Component extends DCLogic {
     const de = document.documentElement;
     const canScroll = (de.scrollHeight - window.innerHeight) > 240;
     let mode;
-    if (w < 1026 || rm) mode = 'grid';
+    if (rm) mode = 'grid';
     else if (this.csMode === 'roll') mode = (de.scrollHeight - window.innerHeight) > 40 ? 'roll' : 'still';
     else mode = canScroll ? 'roll' : 'still';
     const changed = mode !== this.csMode;
@@ -263,20 +263,36 @@ class Component extends DCLogic {
     const st = this.csStage;
     const W = st.clientWidth, H = st.clientHeight, N = this.csCards.length;
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-    const L = Math.max(24, (W - 1600) / 2 + 24);
+    // Portrait phones and tablets stack the wheel over the copy; everything wider sets them side by side.
+    const stack = W < 1026 && H > W * 0.9;
+    const L = Math.max(stack ? 16 : 24, (W - 1600) / 2 + 24);
     const C = W - 2 * L;
-    const cardW = Math.min(H * 0.34 * 1.45, C * 0.31);
+    let cardW, ringR, rx, ry, dx, dy;
+    if (stack) {
+      cardW = Math.min(W * 0.66, H * 0.29 * 1.45, 560);
+      const cardH0 = cardW / 1.45;
+      ringR = Math.min(cardH0 * 1.0, W * 0.35);
+      rx = W / 2; ry = H * 0.47; dx = W / 2; dy = H * 0.34;
+    } else {
+      cardW = Math.min(H * 0.34 * 1.45, C * (W < 1026 ? 0.34 : 0.31));
+      ringR = Math.min(cardW / 1.45, H * 0.33);
+      rx = W / 2; ry = H * 0.53; dx = L + C * (W < 1026 ? 0.66 : 0.6); dy = H * 0.53;
+    }
     const cardH = cardW / 1.45;
-    const ringR = cardH * 1.0;
     const g = {
-      W: W, H: H, N: N, cx: L + C * 0.6, cardW: cardW, cardH: cardH, ringR: ringR,
-      drumR: cardH * 2.22, bow: cardH * 1.82, depth: cardH * 2.7,
+      W: W, H: H, N: N, stack: stack, rx: rx, ry: ry, dx: dx, dy: dy, cardW: cardW, cardH: cardH, ringR: ringR,
+      drumR: cardH * 2.22, bow: cardH * (stack ? 1.2 : 1.82), depth: cardH * 2.7,
       ringScale: clamp((((2 * Math.PI * ringR) / N) * 0.82) / cardW, 0.16, 1)
     };
+    this.csEl.setAttribute('data-layout', stack ? 'stack' : 'wide');
     st.style.perspective = g.depth.toFixed(1) + 'px';
+    if (this.csWheel) { this.csWheel.style.left = rx.toFixed(1) + 'px'; this.csWheel.style.top = ry.toFixed(1) + 'px'; }
+    if (this.csLabel) { this.csLabel.style.left = rx.toFixed(1) + 'px'; this.csLabel.style.top = ry.toFixed(1) + 'px'; }
+    if (this.csHint) this.csHint.style.left = rx.toFixed(1) + 'px';
     this.csCards.forEach((c) => { c.style.width = cardW.toFixed(1) + 'px'; c.style.height = cardH.toFixed(1) + 'px'; c.style.marginLeft = (-cardW / 2).toFixed(1) + 'px'; c.style.marginTop = (-cardH / 2).toFixed(1) + 'px'; });
-    this.csEl.style.setProperty('--lab', clamp(cardH * 0.16, 34, 60).toFixed(1) + 'px');
-    this.csEl.style.setProperty('--txw', Math.max(300, C * 0.6 - cardW / 2 - 48).toFixed(0) + 'px');
+    const innerR = ringR - (cardH * g.ringScale) / 2;
+    this.csEl.style.setProperty('--lab', clamp(Math.min(cardH * 0.16, innerR * 0.3), 22, 60).toFixed(1) + 'px');
+    this.csEl.style.setProperty('--txw', Math.max(260, dx - cardW / 2 - L - (W < 1026 ? 28 : 48)).toFixed(0) + 'px');
     this.csGeo = g;
     return g;
   }
@@ -291,8 +307,10 @@ class Component extends DCLogic {
     const m = clamp(t, 0, 1);
     const ease = m * m * (3 - 2 * m);
     const pos = Math.max(0, t - 1);
-    st.style.perspectiveOrigin = (g.W / 2 + ease * (g.cx - g.W / 2)).toFixed(1) + 'px 53%';
-    if (this.csWheel) this.csWheel.style.transform = 'translateX(' + (ease * (g.cx - g.W / 2)).toFixed(2) + 'px) translateZ(' + (-ease * g.drumR).toFixed(2) + 'px)';
+    const ox = ease * (g.dx - g.rx), oy = ease * (g.dy - g.ry);
+    this.csEl.style.setProperty('--e', ease.toFixed(3));
+    st.style.perspectiveOrigin = (g.rx + ox).toFixed(1) + 'px ' + (g.ry + oy).toFixed(1) + 'px';
+    if (this.csWheel) this.csWheel.style.transform = 'translate3d(' + ox.toFixed(2) + 'px,' + oy.toFixed(2) + 'px,' + (-ease * g.drumR).toFixed(2) + 'px)';
     const STEP = 40;
     for (let i = 0; i < g.N; i++) {
       const d = i - pos;
@@ -314,7 +332,7 @@ class Component extends DCLogic {
       const o = ease * clamp(1 - Math.abs(dd) * 1.8, 0, 1);
       const x = this.csTx[i];
       x.style.opacity = o.toFixed(3);
-      x.style.transform = 'translateY(calc(-50% + ' + (-dd * 46).toFixed(1) + 'px))';
+      x.style.transform = g.stack ? 'translateY(' + (-dd * 30).toFixed(1) + 'px)' : 'translateY(calc(-50% + ' + (-dd * 46).toFixed(1) + 'px))';
     }
     const act = m < 0.5 ? -1 : clamp(Math.round(pos), 0, g.N - 1);
     if (act !== this.csActive) {
