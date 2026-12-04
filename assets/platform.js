@@ -608,7 +608,7 @@ class Component extends DCLogic {
       statusTeam: done ? 'Draft complete' : cur.name + ' are on the clock',
       statusRound: 'Round ' + round,
       statusPick: 'Pick ' + pickInRound + ' of 4',
-      available: available,
+      available: available.slice(0, 7),
       teams: teams,
       boardRows: boardRows,
       schedule: schedule,
