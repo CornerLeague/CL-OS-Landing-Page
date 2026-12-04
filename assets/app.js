@@ -177,7 +177,7 @@ class Component extends DCLogic {
     const root = document.querySelector('.cl');
     if (!root) return;
     const kids = Array.prototype.slice.call(root.children);
-    const secs = kids.filter((el) => (el.tagName === 'SECTION' || el.tagName === 'FOOTER') && el.id !== 'top' && !el.classList.contains('cs'));
+    const secs = kids.filter((el) => (el.tagName === 'SECTION' || el.tagName === 'FOOTER') && el.id !== 'top' && el.id !== 'sports' && !el.classList.contains('cs'));
     const vh = window.innerHeight || 800;
     const plain = (el) => {
       const cs = window.getComputedStyle(el);
@@ -189,23 +189,30 @@ class Component extends DCLogic {
       if (sec.getBoundingClientRect().top < vh * 0.9) return;
       let parts = Array.prototype.slice.call(sec.children).filter(plain);
       if (parts.length < 2 || parts.length > 5) parts = [sec];
-      parts.forEach((p, i) => { p.setAttribute('data-rv', '0'); p.style.transitionDelay = parts.length > 1 ? (i * 0.12).toFixed(2) + 's' : ''; });
+      parts.forEach((p, i) => { p.setAttribute('data-rv', '0'); p.style.transitionDelay = parts.length > 1 ? (i * 0.22).toFixed(2) + 's' : ''; });
       sec.__rv = parts;
       this.rvGroups.push(sec);
     });
     if (!this.rvGroups.length) return;
-    this.rvObs = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const sec = en.target;
-        this.rvObs.unobserve(sec);
-        (sec.__rv || []).forEach((p, i) => {
-          p.setAttribute('data-rv', '1');
-          setTimeout(() => { p.removeAttribute('data-rv'); p.style.transitionDelay = ''; }, 1600 + i * 120);
-        });
+    const reveal = (sec) => {
+      if (sec.__rvDone) return;
+      sec.__rvDone = true;
+      if (this.rvObs) this.rvObs.unobserve(sec);
+      (sec.__rv || []).forEach((p, i) => {
+        p.setAttribute('data-rv', '1');
+        setTimeout(() => { p.removeAttribute('data-rv'); p.style.transitionDelay = ''; }, 2700 + i * 220);
       });
-    }, { rootMargin: '0px 0px -14% 0px', threshold: 0 });
+    };
+    this.rvObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) reveal(en.target); });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
     this.rvGroups.forEach((sec) => this.rvObs.observe(sec));
+    // The last section can sit inside the bottom margin at the very end of the page; reveal it there.
+    this.rvEnd = () => {
+      const de = document.documentElement;
+      if (window.innerHeight + (window.scrollY || de.scrollTop || 0) >= de.scrollHeight - 8) this.rvGroups.forEach((sec) => { if (sec.getBoundingClientRect().top < window.innerHeight) reveal(sec); });
+    };
+    window.addEventListener('scroll', this.rvEnd, { passive: true });
   }
   componentDidMount() {
     this.rvSetup();
@@ -232,6 +239,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     if (this.rvObs) this.rvObs.disconnect();
+    if (this.rvEnd) window.removeEventListener('scroll', this.rvEnd);
     if (this.onHdrScroll) window.removeEventListener('scroll', this.onHdrScroll);
     if (this.onMenuKey) window.removeEventListener('keydown', this.onMenuKey);
     if (this.onWake) ['visibilitychange', 'pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((ev) => document.removeEventListener(ev, this.onWake));
