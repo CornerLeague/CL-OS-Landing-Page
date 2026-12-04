@@ -1016,3 +1016,16 @@ background-color:#0a0a0e;background-image:radial-gradient(900px 700px at 8% 28%,
 .cm-p{font-size:11px}
 .cm-g th{padding-left:14px}
 }
+/* pricing: no stats card, centered hero, 14-day trial */
+.pr-hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.pr-copy{display:flex;flex-direction:column;align-items:center;max-width:860px}
+.pr-lead{margin-inline:auto}
+.pr-trial{display:inline-flex;align-items:center;gap:10px;margin:0 0 26px;padding:9px 16px 9px 12px;border-radius:9999px;border:1px solid rgba(242,155,88,.35);background:linear-gradient(90deg,rgba(242,155,88,.14),rgba(116,56,184,.14));color:#e9e7ef;font:500 14px/1.2 var(--sans);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pr-trial strong{color:#f29b58;font-weight:600}
+.pr-trial-dot{width:8px;height:8px;border-radius:50%;background:#f29b58;box-shadow:0 0 0 4px rgba(242,155,88,.18),0 0 12px rgba(242,155,88,.8);animation:pr-pulse 2.4s ease-in-out infinite}
+@keyframes pr-pulse{50%{box-shadow:0 0 0 7px rgba(242,155,88,0),0 0 12px rgba(242,155,88,.8)}}
+@media (prefers-reduced-motion: reduce){.pr-trial-dot{animation:none}}
+.pt-trial{margin:10px 0 0;text-align:center;color:var(--muted);font-size:13px}
+.pt-trial-p{color:#e9e7ef}
+.cm-ask{font-size:13px;color:var(--muted)}
+@media (max-width:640px){.pr-trial{font-size:13px;padding:8px 14px 8px 10px}.cm-ask{font-size:11px}}
