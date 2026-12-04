@@ -217,7 +217,13 @@ class Component extends DCLogic {
     if (!el) return;
     const w = window.innerWidth, h = window.innerHeight;
     const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const mode = (w < 1026 || rm) ? 'grid' : (h > 1400 ? 'still' : 'roll');
+    // A real browser window scrolls the page; the design canvas sizes the frame to the page, so nothing scrolls there.
+    const de = document.documentElement;
+    const canScroll = (de.scrollHeight - window.innerHeight) > 240;
+    let mode;
+    if (w < 1026 || rm) mode = 'grid';
+    else if (this.csMode === 'roll') mode = (de.scrollHeight - window.innerHeight) > 40 ? 'roll' : 'still';
+    else mode = canScroll ? 'roll' : 'still';
     const changed = mode !== this.csMode;
     this.csMode = mode;
     el.setAttribute('data-mode', mode);
@@ -257,19 +263,20 @@ class Component extends DCLogic {
     const st = this.csStage;
     const W = st.clientWidth, H = st.clientHeight, N = this.csCards.length;
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-    const cardW = Math.min(H * 0.34 * 1.45, W * 0.31);
+    const L = Math.max(24, (W - 1600) / 2 + 24);
+    const C = W - 2 * L;
+    const cardW = Math.min(H * 0.34 * 1.45, C * 0.31);
     const cardH = cardW / 1.45;
     const ringR = cardH * 1.0;
     const g = {
-      W: W, H: H, N: N, cardW: cardW, cardH: cardH, ringR: ringR,
+      W: W, H: H, N: N, cx: L + C * 0.6, cardW: cardW, cardH: cardH, ringR: ringR,
       drumR: cardH * 2.22, bow: cardH * 1.82, depth: cardH * 2.7,
       ringScale: clamp((((2 * Math.PI * ringR) / N) * 0.82) / cardW, 0.16, 1)
     };
     st.style.perspective = g.depth.toFixed(1) + 'px';
     this.csCards.forEach((c) => { c.style.width = cardW.toFixed(1) + 'px'; c.style.height = cardH.toFixed(1) + 'px'; c.style.marginLeft = (-cardW / 2).toFixed(1) + 'px'; c.style.marginTop = (-cardH / 2).toFixed(1) + 'px'; });
     this.csEl.style.setProperty('--lab', clamp(cardH * 0.16, 34, 60).toFixed(1) + 'px');
-    const left = Math.max(24, (W - 1600) / 2 + 24);
-    this.csEl.style.setProperty('--txw', Math.max(300, W * 0.6 - cardW / 2 - left - 48).toFixed(0) + 'px');
+    this.csEl.style.setProperty('--txw', Math.max(300, C * 0.6 - cardW / 2 - 48).toFixed(0) + 'px');
     this.csGeo = g;
     return g;
   }
@@ -284,8 +291,8 @@ class Component extends DCLogic {
     const m = clamp(t, 0, 1);
     const ease = m * m * (3 - 2 * m);
     const pos = Math.max(0, t - 1);
-    st.style.perspectiveOrigin = (50 + 10 * ease).toFixed(3) + '% 53%';
-    if (this.csWheel) this.csWheel.style.transform = 'translateX(' + (ease * 0.1 * g.W).toFixed(2) + 'px) translateZ(' + (-ease * g.drumR).toFixed(2) + 'px)';
+    st.style.perspectiveOrigin = (g.W / 2 + ease * (g.cx - g.W / 2)).toFixed(1) + 'px 53%';
+    if (this.csWheel) this.csWheel.style.transform = 'translateX(' + (ease * (g.cx - g.W / 2)).toFixed(2) + 'px) translateZ(' + (-ease * g.drumR).toFixed(2) + 'px)';
     const STEP = 40;
     for (let i = 0; i < g.N; i++) {
       const d = i - pos;
