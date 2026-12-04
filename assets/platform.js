@@ -807,28 +807,189 @@ void main(){
     if (!el || typeof window === 'undefined') return;
     this.csGrab();
     this.csCur = 0; this.csTarget = 0; this.csActive = -1; this.csGeo = null;
-    this.csOnScroll = () => { this.csMeasure(); this.csKick(); };
+    this.csOnScroll = () => { this.csGuard(); this.csMeasure(); this.csKick(); };
+    this.csOnWheel = (e) => this.csWheel_(e);
+    this.csOnTS = (e) => this.csTouchStart(e);
+    this.csOnTM = (e) => this.csTouchMove(e);
+    this.csOnTE = (e) => this.csTouchEnd(e);
+    this.csOnKey = (e) => this.csKey(e);
     this.csOnResize = () => { this.csGeo = null; this.csSetMode(); };
     this.csOnClick = (e) => {
       const b = e.target && e.target.closest ? e.target.closest('.ww-ib') : null;
       if (!b) return;
       const i = +b.getAttribute('data-i');
-      if (this.csMode === 'roll') {
-        const top = this.csEl.getBoundingClientRect().top + window.scrollY;
-        const span = Math.max(1, this.csEl.offsetHeight - window.innerHeight);
-        // land in the middle of that feature's resting stretch
-        window.scrollTo({ top: top + ((i + 1 + this.CS_HOLD / 2) / (this.csCards.length + this.CS_END)) * span, behavior: 'smooth' });
-      } else { this.csTarget = i + 1; this.csKick(); }
+      if (this.csMode === 'roll') this.csGoto(i + 1);
+      else { this.csTarget = i + 1; this.csKick(); }
     };
     window.addEventListener('scroll', this.csOnScroll, { passive: true });
     window.addEventListener('resize', this.csOnResize);
+    window.addEventListener('wheel', this.csOnWheel, { passive: false });
+    window.addEventListener('touchstart', this.csOnTS, { passive: true });
+    window.addEventListener('touchmove', this.csOnTM, { passive: false });
+    window.addEventListener('touchend', this.csOnTE, { passive: true });
+    window.addEventListener('touchcancel', this.csOnTE, { passive: true });
+    window.addEventListener('keydown', this.csOnKey);
     el.addEventListener('click', this.csOnClick);
     this.csSetMode();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.csEl === el) { this.csGeo = null; this.csRender(this.csCur); } });
   }
+  // ---- one feature per gesture ----
+  // While the wheel is pinned, a swipe, wheel flick or arrow key turns it exactly one feature,
+  // however hard it is. The page jumps to that feature's resting point (the stage is pinned, so
+  // nothing visible jumps) and the wheel eases round on its own clock. Everything else the
+  // gesture sends (trackpad and touch momentum) is swallowed until the gesture ends.
+  csRange() {
+    const top = this.csEl.getBoundingClientRect().top + window.scrollY;
+    const span = Math.max(1, this.csEl.offsetHeight - window.innerHeight);
+    return { start: top, end: top + span, span: span };
+  }
+  csRestY(k) {
+    const K = this.csCards.length, r = this.csRange();
+    const x = k <= 0 ? 0 : (k >= K ? K + this.CS_END * 0.5 : k + this.CS_HOLD * 0.5);
+    return Math.round(r.start + (x / (K + this.CS_END)) * r.span);
+  }
+  csNow() { return this.csTween ? this.csTween.to : this.csTarget; }
+  csNext(dir) {
+    const K = this.csCards.length, c = this.csNow();
+    const n = dir > 0 ? Math.floor(c + 1e-6) + 1 : Math.ceil(c - 1e-6) - 1;
+    return Math.max(0, Math.min(K, n));
+  }
+  csJump(y) {
+    try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (x) { window.scrollTo(0, y); }
+  }
+  csGoto(k) {
+    if (!this.csEl || this.csMode !== 'roll') return;
+    const K = this.csCards.length;
+    k = Math.max(0, Math.min(K, k));
+    const from = this.csCur;
+    const big = (Math.min(from, k) < 1);
+    this.csTween = { from: from, to: k, t0: performance.now(), dur: big ? 1100 : 860 };
+    this.csJump(this.csRestY(k));
+    this.csMeasure();
+    this.csTarget = k;
+    this.csKick();
+  }
+  csScrollTo(y, dur) {
+    const y0 = window.scrollY, t0 = performance.now();
+    if (this.csSTRaf) cancelAnimationFrame(this.csSTRaf);
+    this.csScrollTw = { to: y };
+    const st = (now) => {
+      const q = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - q, 3);
+      this.csJump(Math.round(y0 + (y - y0) * e));
+      if (q < 1 && this.csScrollTw) this.csSTRaf = requestAnimationFrame(st);
+      else { this.csScrollTw = null; this.csSTRaf = 0; }
+    };
+    this.csSTRaf = requestAnimationFrame(st);
+  }
+  csBusy() {
+    const tw = this.csTween;
+    return !!(this.csScrollTw || (tw && performance.now() - tw.t0 < tw.dur));
+  }
+  csWheel_(e) {
+    if (!this.csEl || this.csMode !== 'roll' || e.ctrlKey || e.defaultPrevented) return;
+    let dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+    if (Math.abs(e.deltaX) > Math.abs(dy) || !dy) return;
+    const now = performance.now();
+    const gap = now - (this.csLastWheel || 0);
+    const prevAbs = this.csPrevAbs || 0;
+    this.csLastWheel = now; this.csPrevAbs = Math.abs(dy);
+    // a fresh gesture: a pause in the event stream, or a sharp new push after the last turn has landed
+    if (gap > 180 || (this.csLocked && !this.csBusy() && now - this.csLockAt > 250 && Math.abs(dy) > prevAbs * 2 + 12)) { this.csLocked = false; this.csAcc = 0; }
+    const r = this.csRange(), y = window.scrollY, K = this.csCards.length;
+    const inside = y >= r.start - 2 && y <= r.end + 2;
+    if (this.csScrollTw) { e.preventDefault(); return; }
+    if (!inside) {
+      const fromBelow = dy < 0 && y > r.end && y + dy < r.end + 2;
+      const fromAbove = dy > 0 && y < r.start && y + dy > r.start - 2;
+      if (!fromBelow && !fromAbove) return;
+      e.preventDefault();
+      if (this.csLocked) return;
+      this.csLocked = true; this.csLockAt = now;
+      this.csScrollTo(this.csRestY(fromBelow ? K : 0), 520);
+      return;
+    }
+    const dir = dy > 0 ? 1 : -1, cur = this.csNow();
+    const atEdge = (dir > 0 && cur >= K - 1e-3) || (dir < 0 && cur <= 1e-3);
+    if (atEdge && !this.csLocked) return;
+    e.preventDefault();
+    if (this.csLocked) return;
+    this.csAcc = (this.csAcc || 0) + dy;
+    if (Math.abs(this.csAcc) < 18) return;
+    this.csLocked = true; this.csLockAt = now; this.csAcc = 0;
+    this.csGoto(this.csNext(dir));
+  }
+  csTouchStart(e) {
+    if (!this.csEl || this.csMode !== 'roll' || e.touches.length !== 1) { this.csT = null; return; }
+    const t = e.touches[0];
+    this.csT = { x: t.clientX, y: t.clientY, cap: null };
+  }
+  csTouchMove(e) {
+    const T = this.csT;
+    if (!T) return;
+    if (e.touches.length !== 1) { this.csT = null; return; }
+    const t = e.touches[0], dy = T.y - t.clientY, dx = T.x - t.clientX;
+    if (T.cap === null) {
+      if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+      if (Math.abs(dx) > Math.abs(dy)) { T.cap = false; return; }
+      const r = this.csRange(), y = window.scrollY, K = this.csCards.length, cur = this.csNow(), dir = dy > 0 ? 1 : -1;
+      const inside = y >= r.start - 2 && y <= r.end + 2;
+      const atEdge = !this.csBusy() && ((dir > 0 && cur >= K - 1e-3) || (dir < 0 && cur <= 1e-3));
+      T.cap = inside && !atEdge;
+    }
+    if (T.cap && e.cancelable) e.preventDefault();
+  }
+  csTouchEnd(e) {
+    const T = this.csT;
+    this.csT = null;
+    this.csLastTouchEnd = performance.now();
+    if (!T || !T.cap) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const dy = T.y - t.clientY;
+    if (Math.abs(dy) < 36) return;
+    this.csGoto(this.csNext(dy > 0 ? 1 : -1));
+  }
+  csGuard() {
+    // a touch fling that started outside can carry the page into the pinned stretch; stop it at the edge
+    if (!this.csEl || this.csMode !== 'roll' || this.csT || this.csScrollTw) { this.csPrevY = window.scrollY; return; }
+    const now = performance.now(), y = window.scrollY, py = this.csPrevY == null ? y : this.csPrevY;
+    this.csPrevY = y;
+    if (this.csHoldUntil && now < this.csHoldUntil) {
+      if (Math.abs(y - this.csHoldY) > 2) { this.csJump(this.csHoldY); this.csPrevY = this.csHoldY; }
+      return;
+    }
+    if (!this.csLastTouchEnd || now - this.csLastTouchEnd > 1600) return;
+    const r = this.csRange();
+    let k = -1;
+    if (py > r.end + 2 && y <= r.end + 2) k = this.csCards.length;
+    else if (py < r.start - 2 && y >= r.start - 2) k = 0;
+    if (k < 0) return;
+    this.csHoldY = this.csRestY(k); this.csHoldUntil = now + 650;
+    this.csJump(this.csHoldY); this.csPrevY = this.csHoldY;
+  }
+  csKey(e) {
+    if (!this.csEl || this.csMode !== 'roll' || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tg = e.target, tag = tg && tg.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tg && tg.isContentEditable)) return;
+    let dir = 0;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) dir = 1;
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) dir = -1;
+    if (!dir) return;
+    const r = this.csRange(), y = window.scrollY, K = this.csCards.length, cur = this.csNow();
+    if (y < r.start - 2 || y > r.end + 2) return;
+    if ((dir > 0 && cur >= K - 1e-3) || (dir < 0 && cur <= 1e-3)) return;
+    e.preventDefault();
+    if (e.repeat && this.csBusy()) return;
+    this.csGoto(this.csNext(dir));
+  }
   csStop() {
     if (this.csOnScroll) window.removeEventListener('scroll', this.csOnScroll);
     if (this.csOnResize) window.removeEventListener('resize', this.csOnResize);
+    if (this.csOnWheel) window.removeEventListener('wheel', this.csOnWheel);
+    if (this.csOnTS) { window.removeEventListener('touchstart', this.csOnTS); window.removeEventListener('touchmove', this.csOnTM); window.removeEventListener('touchend', this.csOnTE); window.removeEventListener('touchcancel', this.csOnTE); }
+    if (this.csOnKey) window.removeEventListener('keydown', this.csOnKey);
+    if (this.csSTRaf) cancelAnimationFrame(this.csSTRaf);
+    this.csTween = null; this.csScrollTw = null; this.csLocked = false;
     if (this.csOnClick && this.csEl) this.csEl.removeEventListener('click', this.csOnClick);
     if (this.csRaf) cancelAnimationFrame(this.csRaf);
     clearInterval(this.csAuto); clearTimeout(this.csSettle);
@@ -885,6 +1046,18 @@ void main(){
       this.csRaf = 0;
       const dt = Math.min(0.05, Math.max(0.001, ((now || performance.now()) - last) / 1000));
       last = now || performance.now();
+      const tw = this.csTween;
+      if (tw && Math.abs(this.csTarget - tw.to) > 1e-3) this.csTween = null;
+      else if (tw) {
+        const t = (now || performance.now()) - tw.t0;
+        const q = Math.min(1, Math.max(0, t / tw.dur));
+        const e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+        this.csCur = tw.from + (tw.to - tw.from) * e;
+        if (q >= 1) { this.csCur = tw.to; this.csTween = null; }
+        this.csRender(this.csCur);
+        if (this.csTween || this.csCur !== this.csTarget) this.csRaf = requestAnimationFrame(step);
+        return;
+      }
       const d = this.csTarget - this.csCur;
       // frame-rate independent glide; never more than one feature behind the scroll
       const k = 1 - Math.exp(-dt * (this.csMode === 'roll' ? 7 : 7.5));
