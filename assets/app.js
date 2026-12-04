@@ -171,7 +171,44 @@ class Component extends DCLogic {
     this.setState({ menuOpen: open });
     try { document.documentElement.style.overflow = open ? 'hidden' : ''; } catch (e) {}
   }
+  rvSetup() {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.querySelector('.cl');
+    if (!root) return;
+    const kids = Array.prototype.slice.call(root.children);
+    const secs = kids.filter((el) => (el.tagName === 'SECTION' || el.tagName === 'FOOTER') && el.id !== 'top' && !el.classList.contains('cs'));
+    const vh = window.innerHeight || 800;
+    const plain = (el) => {
+      const cs = window.getComputedStyle(el);
+      return (cs.position === 'static' || cs.position === 'relative') && cs.transform === 'none' && cs.opacity === '1' && (cs.animationName === 'none' || !cs.animationName) && cs.display !== 'none';
+    };
+    this.rvGroups = [];
+    secs.forEach((sec) => {
+      // Already on screen when the page opens: leave it alone, no flash.
+      if (sec.getBoundingClientRect().top < vh * 0.9) return;
+      let parts = Array.prototype.slice.call(sec.children).filter(plain);
+      if (parts.length < 2 || parts.length > 5) parts = [sec];
+      parts.forEach((p, i) => { p.setAttribute('data-rv', '0'); p.style.transitionDelay = parts.length > 1 ? (i * 0.12).toFixed(2) + 's' : ''; });
+      sec.__rv = parts;
+      this.rvGroups.push(sec);
+    });
+    if (!this.rvGroups.length) return;
+    this.rvObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const sec = en.target;
+        this.rvObs.unobserve(sec);
+        (sec.__rv || []).forEach((p, i) => {
+          p.setAttribute('data-rv', '1');
+          setTimeout(() => { p.removeAttribute('data-rv'); p.style.transitionDelay = ''; }, 1600 + i * 120);
+        });
+      });
+    }, { rootMargin: '0px 0px -14% 0px', threshold: 0 });
+    this.rvGroups.forEach((sec) => this.rvObs.observe(sec));
+  }
   componentDidMount() {
+    this.rvSetup();
     this.onHdrScroll = () => { const y = window.scrollY || document.documentElement.scrollTop || 0; const on = y > 40; if (on !== !!this.state.scrolled) this.setState({ scrolled: on }); };
     window.addEventListener('scroll', this.onHdrScroll, { passive: true });
     this.onHdrScroll();
@@ -194,6 +231,7 @@ class Component extends DCLogic {
     }
   }
   componentWillUnmount() {
+    if (this.rvObs) this.rvObs.disconnect();
     if (this.onHdrScroll) window.removeEventListener('scroll', this.onHdrScroll);
     if (this.onMenuKey) window.removeEventListener('keydown', this.onMenuKey);
     if (this.onWake) ['visibilitychange', 'pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((ev) => document.removeEventListener(ev, this.onWake));
