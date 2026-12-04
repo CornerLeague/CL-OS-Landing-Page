@@ -189,7 +189,7 @@ class Component extends DCLogic {
       if (sec.getBoundingClientRect().top < vh * 0.9) return;
       let parts = Array.prototype.slice.call(sec.children).filter(plain);
       if (parts.length < 2 || parts.length > 5) parts = [sec];
-      parts.forEach((p, i) => { p.setAttribute('data-rv', '0'); p.style.transitionDelay = parts.length > 1 ? (i * 0.22).toFixed(2) + 's' : ''; });
+      parts.forEach((p, i) => { p.setAttribute('data-rv', '0'); p.style.transitionDelay = parts.length > 1 ? (i * 0.14).toFixed(2) + 's' : ''; });
       sec.__rv = parts;
       this.rvGroups.push(sec);
     });
@@ -200,7 +200,7 @@ class Component extends DCLogic {
       if (this.rvObs) this.rvObs.unobserve(sec);
       (sec.__rv || []).forEach((p, i) => {
         p.setAttribute('data-rv', '1');
-        setTimeout(() => { p.removeAttribute('data-rv'); p.style.transitionDelay = ''; }, 2700 + i * 220);
+        setTimeout(() => { p.removeAttribute('data-rv'); p.style.transitionDelay = ''; }, 1700 + i * 140);
       });
     };
     this.rvObs = new IntersectionObserver((entries) => {
