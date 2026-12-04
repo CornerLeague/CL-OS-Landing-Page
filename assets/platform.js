@@ -925,10 +925,15 @@ void main(){
     }
     const cur = this.csNow();
     const atEdge = (dir > 0 && cur >= K - 1e-3) || (dir < 0 && cur <= 1e-3);
-    if (atEdge && !this.csLocked) return;
-    e.preventDefault();
-    if (atEdge) return;
     const since = now - (this.csLastStepAt || -1e9);
+    if (atEdge) {
+      // At the first or last feature only the coasting tail of the swipe that landed here is held back.
+      // A fresh swipe, or steady scrolling, carries straight on through the page, even with no pause in between.
+      if (this.csLocked && !spike && (coasting || since < 320)) { e.preventDefault(); return; }
+      this.csLocked = false; this.csAcc = 0; this.csAcc2 = 0;
+      return;
+    }
+    e.preventDefault();
     const go = () => {
       this.csLocked = true; this.csGDir = dir; this.csLastStepAt = now; this.csAcc = 0; this.csAcc2 = 0;
       this.csGoto(this.csNext(dir), 'wheel');
